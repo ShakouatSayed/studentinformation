@@ -51,107 +51,113 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       appBar: AppBar(
         title: const Text("Student Information"),
         centerTitle: true,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            TextField(
-              controller: nameController,
-              decoration: const InputDecoration(
-                labelText: "Student Name",
-                border: OutlineInputBorder(),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameController,
+                decoration: const InputDecoration(
+                  labelText: "Student Name",
+                  border: OutlineInputBorder(),
+                ),
               ),
-            ),
 
-            const SizedBox(height: 10),
+              const SizedBox(height: 10),
 
-            TextField(
-              controller: rollController,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: "Student Roll",
-                border: OutlineInputBorder(),
+              TextField(
+                controller: rollController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: "Student Roll",
+                  border: OutlineInputBorder(),
+                ),
               ),
-            ),
 
-            const SizedBox(height: 10),
+              const SizedBox(height: 10),
 
-            TextField(
-              controller: departmentController,
-              decoration: const InputDecoration(
-                labelText: "Department",
-                border: OutlineInputBorder(),
+              TextField(
+                controller: departmentController,
+                decoration: const InputDecoration(
+                  labelText: "Department",
+                  border: OutlineInputBorder(),
+                ),
               ),
-            ),
 
-            const SizedBox(height: 15),
+              const SizedBox(height: 15),
 
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: saveStudent,
-                child: const Text("Save"),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: saveStudent,
+                  child: const Text("Save"),
+                ),
               ),
-            ),
 
-            const SizedBox(height: 20),
+              const SizedBox(height: 20),
 
-            const Divider(),
+              const Divider(),
 
-            const Text(
-              "Saved Students",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
+              const Text(
+                "Saved Students",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
 
-            const SizedBox(height: 10),
+              const SizedBox(height: 10),
 
-            Expanded(
-              child: StreamBuilder<QuerySnapshot>(
-                stream: firestore.collection("students").snapshots(),
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    return const Center(child: Text("Something went wrong"));
-                  }
+              SizedBox(
+                height: 400,
+                child: StreamBuilder<QuerySnapshot>(
+                  stream: firestore.collection("students").snapshots(),
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return const Center(child: Text("Something went wrong"));
+                    }
 
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
 
-                  final students = snapshot.data!.docs;
+                    final students = snapshot.data!.docs;
 
-                  if (students.isEmpty) {
-                    return const Center(child: Text("No Student Found"));
-                  }
+                    if (students.isEmpty) {
+                      return const Center(child: Text("No Student Found"));
+                    }
 
-                  return ListView.builder(
-                    itemCount: students.length,
-                    itemBuilder: (context, index) {
-                      var student = students[index];
+                    return ListView.builder(
+                      itemCount: students.length,
+                      itemBuilder: (context, index) {
+                        var student = students[index];
 
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 10),
-                        child: ListTile(
-                          leading: CircleAvatar(child: Text("${index + 1}")),
-                          title: Text(student["name"]),
-                          subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text("Roll : ${student["roll"]}"),
-                              Text("Department : ${student["department"]}"),
-                            ],
+                        return Card(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          child: ListTile(
+                            isThreeLine: true,
+                            leading: CircleAvatar(child: Text("${index + 1}")),
+                            title: Text(student["name"]),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text("Roll : ${student["roll"]}"),
+                                Text("Department : ${student["department"]}"),
+                              ],
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  );
-                },
+                        );
+                      },
+                    );
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
